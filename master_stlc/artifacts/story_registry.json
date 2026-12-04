@@ -3,14 +3,14 @@
   "stories": {
     "CS-51": {
       "title": "Display Team Name on release cards when provided",
-      "branch": "feature/jira-registry-integration",
+      "branch": "feature/CS-51-test",
       "assignee": "mandlikdipak52@gmail.com",
       "assignee_name": "Dipak",
-      "status": "in_progress",
+      "status": "merged",
       "started_at": "2026-11-24T07:17:53.465390+00:00",
       "completed_at": null,
-      "merged_at": null,
-      "pr_number": null,
+      "merged_at": "2026-12-04T06:45:31.653740+00:00",
+      "pr_number": 6,
       "jira_url": "https://mandlikdipak52.atlassian.net/browse/CS-51",
       "jira_subtasks": {},
       "artifacts": []
