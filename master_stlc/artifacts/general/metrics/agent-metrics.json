@@ -1,0 +1,263 @@
+{
+  "source": "C:\\Users\\DipakMandlik\\.claude\\projects\\C--Users-DipakMandlik-Desktop-AgenticAI-Final-implementation-AgenticAI-master-stlc",
+  "per_phase": {
+    "orchestrator": {
+      "input_tokens": 1929,
+      "output_tokens": 729540,
+      "cache_creation_input_tokens": 6530725,
+      "cache_read_input_tokens": 90294351,
+      "messages": 1295,
+      "invocations": 41
+    },
+    "requirement-analysis": {
+      "input_tokens": 90,
+      "output_tokens": 61333,
+      "cache_creation_input_tokens": 340693,
+      "cache_read_input_tokens": 660413,
+      "messages": 67,
+      "invocations": 11
+    },
+    "repository-discovery": {
+      "input_tokens": 1181,
+      "output_tokens": 80012,
+      "cache_creation_input_tokens": 760063,
+      "cache_read_input_tokens": 3387741,
+      "messages": 197,
+      "invocations": 8
+    },
+    "test-review": {
+      "input_tokens": 95,
+      "output_tokens": 166431,
+      "cache_creation_input_tokens": 618238,
+      "cache_read_input_tokens": 1923214,
+      "messages": 78,
+      "invocations": 9
+    },
+    "manual-test-generation": {
+      "input_tokens": 78,
+      "output_tokens": 227116,
+      "cache_creation_input_tokens": 584679,
+      "cache_read_input_tokens": 1752147,
+      "messages": 63,
+      "invocations": 7
+    },
+    "automation-generation": {
+      "input_tokens": 407,
+      "output_tokens": 544717,
+      "cache_creation_input_tokens": 1381214,
+      "cache_read_input_tokens": 7836224,
+      "messages": 187,
+      "invocations": 15
+    },
+    "impact-analysis": {
+      "input_tokens": 119,
+      "output_tokens": 46094,
+      "cache_creation_input_tokens": 274320,
+      "cache_read_input_tokens": 121143,
+      "messages": 24,
+      "invocations": 7
+    },
+    "test-plan": {
+      "input_tokens": 38,
+      "output_tokens": 98315,
+      "cache_creation_input_tokens": 174947,
+      "cache_read_input_tokens": 191449,
+      "messages": 26,
+      "invocations": 7
+    },
+    "other": {
+      "input_tokens": 380,
+      "output_tokens": 56562,
+      "cache_creation_input_tokens": 662708,
+      "cache_read_input_tokens": 2627808,
+      "messages": 98,
+      "invocations": 7
+    },
+    "self-healing": {
+      "input_tokens": 90,
+      "output_tokens": 35373,
+      "cache_creation_input_tokens": 177551,
+      "cache_read_input_tokens": 2303701,
+      "messages": 45,
+      "invocations": 3
+    },
+    "automation-review": {
+      "input_tokens": 115,
+      "output_tokens": 132097,
+      "cache_creation_input_tokens": 550142,
+      "cache_read_input_tokens": 3257947,
+      "messages": 102,
+      "invocations": 7
+    },
+    "execution": {
+      "input_tokens": 517,
+      "output_tokens": 188620,
+      "cache_creation_input_tokens": 575559,
+      "cache_read_input_tokens": 6475072,
+      "messages": 251,
+      "invocations": 16
+    },
+    "reporting": {
+      "input_tokens": 261,
+      "output_tokens": 67791,
+      "cache_creation_input_tokens": 833884,
+      "cache_read_input_tokens": 1334357,
+      "messages": 45,
+      "invocations": 6
+    }
+  },
+  "per_agent": {
+    "main-session (orchestrator)": {
+      "input_tokens": 1374,
+      "output_tokens": 515621,
+      "cache_creation_input_tokens": 5265044,
+      "cache_read_input_tokens": 79094611,
+      "messages": 893,
+      "invocations": 20
+    },
+    "stlc-orchestrator": {
+      "input_tokens": 555,
+      "output_tokens": 213919,
+      "cache_creation_input_tokens": 1265681,
+      "cache_read_input_tokens": 11199740,
+      "messages": 402,
+      "invocations": 21
+    },
+    "requirement-analysis-agent": {
+      "input_tokens": 90,
+      "output_tokens": 61333,
+      "cache_creation_input_tokens": 340693,
+      "cache_read_input_tokens": 660413,
+      "messages": 67,
+      "invocations": 11
+    },
+    "repository-discovery-agent": {
+      "input_tokens": 1181,
+      "output_tokens": 80012,
+      "cache_creation_input_tokens": 760063,
+      "cache_read_input_tokens": 3387741,
+      "messages": 197,
+      "invocations": 8
+    },
+    "test-review-agent": {
+      "input_tokens": 95,
+      "output_tokens": 166431,
+      "cache_creation_input_tokens": 618238,
+      "cache_read_input_tokens": 1923214,
+      "messages": 78,
+      "invocations": 9
+    },
+    "manual-test-generation-agent": {
+      "input_tokens": 78,
+      "output_tokens": 227116,
+      "cache_creation_input_tokens": 584679,
+      "cache_read_input_tokens": 1752147,
+      "messages": 63,
+      "invocations": 7
+    },
+    "framework-selection-agent": {
+      "input_tokens": 236,
+      "output_tokens": 28358,
+      "cache_creation_input_tokens": 464502,
+      "cache_read_input_tokens": 453580,
+      "messages": 41,
+      "invocations": 8
+    },
+    "automation-generation-agent": {
+      "input_tokens": 171,
+      "output_tokens": 516359,
+      "cache_creation_input_tokens": 916712,
+      "cache_read_input_tokens": 7382644,
+      "messages": 146,
+      "invocations": 7
+    },
+    "impact-analysis-agent": {
+      "input_tokens": 119,
+      "output_tokens": 46094,
+      "cache_creation_input_tokens": 274320,
+      "cache_read_input_tokens": 121143,
+      "messages": 24,
+      "invocations": 7
+    },
+    "test-planning-agent": {
+      "input_tokens": 38,
+      "output_tokens": 98315,
+      "cache_creation_input_tokens": 174947,
+      "cache_read_input_tokens": 191449,
+      "messages": 26,
+      "invocations": 7
+    },
+    "pr-generation-agent": {
+      "input_tokens": 331,
+      "output_tokens": 35795,
+      "cache_creation_input_tokens": 532999,
+      "cache_read_input_tokens": 1140910,
+      "messages": 58,
+      "invocations": 5
+    },
+    "self-healing-agent": {
+      "input_tokens": 90,
+      "output_tokens": 35373,
+      "cache_creation_input_tokens": 177551,
+      "cache_read_input_tokens": 2303701,
+      "messages": 45,
+      "invocations": 3
+    },
+    "automation-review-agent": {
+      "input_tokens": 115,
+      "output_tokens": 132097,
+      "cache_creation_input_tokens": 550142,
+      "cache_read_input_tokens": 3257947,
+      "messages": 102,
+      "invocations": 7
+    },
+    "failure-analysis-agent": {
+      "input_tokens": 76,
+      "output_tokens": 52017,
+      "cache_creation_input_tokens": 177905,
+      "cache_read_input_tokens": 756601,
+      "messages": 38,
+      "invocations": 6
+    },
+    "execution-agent": {
+      "input_tokens": 416,
+      "output_tokens": 132060,
+      "cache_creation_input_tokens": 370133,
+      "cache_read_input_tokens": 5689889,
+      "messages": 208,
+      "invocations": 9
+    },
+    "reporting-agent": {
+      "input_tokens": 261,
+      "output_tokens": 67791,
+      "cache_creation_input_tokens": 833884,
+      "cache_read_input_tokens": 1334357,
+      "messages": 45,
+      "invocations": 6
+    },
+    "defect-analysis-agent": {
+      "input_tokens": 25,
+      "output_tokens": 4543,
+      "cache_creation_input_tokens": 27521,
+      "cache_read_input_tokens": 28582,
+      "messages": 5,
+      "invocations": 1
+    },
+    "fork": {
+      "input_tokens": 16,
+      "output_tokens": 3722,
+      "cache_creation_input_tokens": 44308,
+      "cache_read_input_tokens": 578956,
+      "messages": 13,
+      "invocations": 1
+    },
+    "general-purpose": {
+      "input_tokens": 33,
+      "output_tokens": 17045,
+      "cache_creation_input_tokens": 85401,
+      "cache_read_input_tokens": 907942,
+      "messages": 27,
+      "invocations": 1
+    }
+  }
+}

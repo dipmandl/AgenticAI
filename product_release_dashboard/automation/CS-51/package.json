@@ -1,0 +1,20 @@
+{
+  "name": "cs-51-playwright-tests",
+  "version": "1.0.0",
+  "description": "Playwright automation for CS-51: Display Team Name on Release Cards",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:smoke": "npx playwright test --grep @smoke",
+    "test:regression": "npx playwright test --grep @regression",
+    "test:positive": "npx playwright test tests/team-name-positive.spec.ts",
+    "test:negative": "npx playwright test tests/team-name-negative.spec.ts",
+    "test:boundary": "npx playwright test tests/team-name-boundary.spec.ts",
+    "test:csv": "npx playwright test tests/csv-export.spec.ts",
+    "report": "npx playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

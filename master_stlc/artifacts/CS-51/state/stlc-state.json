@@ -1,0 +1,83 @@
+{
+  "story_id": "CS-51",
+  "pipeline_id": "CS-51-20261124",
+  "status": "in_progress",
+  "current_phase": "automation_review",
+  "completed_phases": [
+    {
+      "phase": "repository_discovery",
+      "status": "completed",
+      "timestamp": "2026-11-24T00:01:00Z",
+      "model_id": "claude-haiku-4-5",
+      "artifact": "artifacts/CS-51/discovery/repository-discovery.md"
+    },
+    {
+      "phase": "requirement_analysis",
+      "status": "completed",
+      "timestamp": "2026-11-24T00:02:00Z",
+      "model_id": "claude-sonnet-4-6",
+      "artifact": "artifacts/CS-51/requirements/requirement-analysis.md"
+    },
+    {
+      "phase": "impact_analysis",
+      "status": "completed",
+      "timestamp": "2026-11-24T00:03:00Z",
+      "model_id": "claude-haiku-4-5",
+      "artifact": "artifacts/CS-51/impact/impact-analysis.md"
+    },
+    {
+      "phase": "test_planning",
+      "status": "completed",
+      "timestamp": "2026-11-24T00:04:00Z",
+      "model_id": "claude-sonnet-4-6",
+      "artifact": "artifacts/CS-51/test-plans/test-plan.md"
+    },
+    {
+      "phase": "manual_test_generation",
+      "status": "completed",
+      "timestamp": "2026-11-24T00:05:00Z",
+      "model_id": "claude-sonnet-4-6",
+      "artifact": "artifacts/CS-51/test-cases/test-case-inventory.md"
+    },
+    {
+      "phase": "test_review",
+      "status": "completed",
+      "timestamp": "2026-11-24T00:06:00Z",
+      "model_id": "claude-sonnet-4-6",
+      "artifact": "artifacts/CS-51/test-cases/test-case-review.md",
+      "verdict": "APPROVED"
+    },
+    {
+      "phase": "framework_selection",
+      "status": "completed",
+      "timestamp": "2026-11-24T00:07:00Z",
+      "model_id": "claude-haiku-4-5",
+      "artifact": "artifacts/CS-51/framework/framework-selection.md"
+    },
+    {
+      "phase": "automation_generation",
+      "status": "completed",
+      "timestamp": "2026-11-24T00:08:00Z",
+      "model_id": "claude-sonnet-4-6",
+      "artifact": "artifacts/CS-51/traceability/traceability-matrix.md",
+      "automation_root": "automation/CS-51/",
+      "automated_count": 42,
+      "manual_only_count": 4
+    }
+  ],
+  "failed_phases": [],
+  "artifacts": {
+    "repository_discovery": "artifacts/CS-51/discovery/repository-discovery.md",
+    "requirement_analysis": "artifacts/CS-51/requirements/requirement-analysis.md",
+    "impact_analysis": "artifacts/CS-51/impact/impact-analysis.md",
+    "test_planning": "artifacts/CS-51/test-plans/test-plan.md",
+    "manual_test_generation": "artifacts/CS-51/test-cases/test-case-inventory.md",
+    "feature_files": "manual/CS-51/features/",
+    "test_review": "artifacts/CS-51/test-cases/test-case-review.md",
+    "framework_selection": "artifacts/CS-51/framework/framework-selection.md",
+    "automation_root": "automation/CS-51/",
+    "traceability_matrix": "artifacts/CS-51/traceability/traceability-matrix.md"
+  },
+  "created_at": "2026-11-24T00:00:00Z",
+  "updated_at": "2026-11-24T00:08:00Z"
+}

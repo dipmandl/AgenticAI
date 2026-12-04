@@ -26,7 +26,17 @@ Central coordinator for the Generic Claude STLC pipeline. Sequences phases, mana
 - Do not read phase artifacts back into the main session except the few lines needed to verify the phase completed and to update state.
 
 ## Memory directory
-`C:\Users\DipakMandlik\.claude\projects\C--Users-DipakMandlik-Desktop-AgenticAI-Final-implementation-AgenticAI-master_stlc\memory\`
+Derive at runtime during Step 0a — never hardcode. Run once via Bash:
+```bash
+python -c "
+import os, re
+cwd = os.getcwd()
+encoded = re.sub(r'[/\\\\:]+', '-', cwd).strip('-')
+home = os.path.expanduser('~')
+print(os.path.join(home, '.claude', 'projects', encoded, 'memory'))
+"
+```
+Store the printed path as `<memory_dir>` and use it for all memory reads/writes in this session.
 
 ## Pipeline sequence
 

@@ -30,12 +30,12 @@ REGISTRY_PATH = MASTER_STLC_DIR / "artifacts" / "story_registry.json"
 
 def load_env():
     if ENV_PATH.exists():
-        with open(ENV_PATH) as f:
+        with open(ENV_PATH, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if line and not line.startswith("#") and "=" in line:
                     k, _, v = line.partition("=")
-                    os.environ.setdefault(k.strip(), v.strip())
+                    os.environ[k.strip()] = v.strip()
 
 
 def jira_get(base, auth, path):
@@ -173,7 +173,7 @@ def main():
         "artifacts":      story.get("artifacts", []),
     })
     save_registry(registry)
-    print(f"[jira-story-pickup] Registry updated: {story_id} → in_progress")
+    print(f"[jira-story-pickup] Registry updated: {story_id} -> in_progress")
 
 
 if __name__ == "__main__":

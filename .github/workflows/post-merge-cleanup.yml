@@ -29,7 +29,7 @@ jobs:
         run: |
           BRANCH="${{ github.event.pull_request.head.ref }}"
           # Extract COD-NNN from branch name (e.g. feature/cod-8-delete → COD-8)
-          STORY_ID=$(echo "$BRANCH" | grep -oiE 'cod-[0-9]+' | head -1 | tr '[:lower:]' '[:upper:]')
+          STORY_ID=$(echo "$BRANCH" | grep -oiE '[A-Z]+-[0-9]+' | head -1 | tr '[:lower:]' '[:upper:]')
           echo "story_id=$STORY_ID" >> $GITHUB_OUTPUT
           echo "branch=$BRANCH"     >> $GITHUB_OUTPUT
           echo "pr_number=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
