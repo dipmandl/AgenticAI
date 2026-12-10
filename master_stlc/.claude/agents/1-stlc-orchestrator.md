@@ -26,23 +26,43 @@ Central coordinator for the Generic Claude STLC pipeline. Sequences phases, mana
 - Do not read phase artifacts back into the main session except the few lines needed to verify the phase completed and to update state.
 
 ## Memory directory
-Derive at runtime during Step 0a — never hardcode. Run once via Bash:
-```bash
-python -c "
-import os, re
-cwd = os.getcwd()
-encoded = re.sub(r'[/\\\\:]+', '-', cwd).strip('-')
-home = os.path.expanduser('~')
-print(os.path.join(home, '.claude', 'projects', encoded, 'memory'))
-"
+All memories are stored in the repo and shared with the team:
 ```
-Store the printed path as `<memory_dir>` and use it for all memory reads/writes in this session.
+.claude/memory/
+```
+This path is relative to the repo root (i.e., `<cwd>/.claude/memory/`). Create it if it does not exist.
+Use `<memory_dir>` to refer to this path throughout the pipeline.
+
+## Feedback log
+
+**When to capture:** At any gate, if the user's response is not a plain approval (e.g. "yes", "proceed", "approve", "looks good") but instead contains instructions, corrections, or improvement requests — capture it.
+
+**File:** `artifacts/<story_id>/feedback.md` — append, never overwrite. Create if it does not exist.
+
+**Entry format:**
+```
+## [<gate_name>] <ISO timestamp> — OPEN
+**Feedback:** <user's exact words>
+**Scope:** <what to re-run, e.g. "negative scenarios only", "framework selection only">
+**Agent:** <agent to re-invoke>
+**Verification:** PENDING
+```
+
+**Feedback loop — run at every gate where feedback is captured:**
+1. Append entry to `artifacts/<story_id>/feedback.md` with status `OPEN`.
+2. Re-invoke the relevant agent, appending to its prompt:
+   > "Partial re-run based on human feedback. Apply this feedback: `<feedback text>`. Scope: `<scope>`. Do not regenerate artifacts outside this scope."
+3. After the agent completes, verify the specific items mentioned in the feedback are addressed (read the minimum necessary lines of the updated artifact).
+4. Update the entry in `feedback.md`: change `OPEN` → `RESOLVED` and replace `PENDING` on the Verification line with a one-line confirmation of what was checked.
+5. If the feedback is still not addressed after one re-run, update status to `UNRESOLVED` and log a warning — do not loop indefinitely.
+
+**Memory note:** Every gate (1–4) evaluates feedback for standing policies and saves them to `<memory_dir>/`. This means a policy stated at any gate — a tag convention at Gate 2, a framework preference at Gate 3, an execution rule at Gate 4 — is automatically available for all future stories without re-asking. The feedback capture and memory auto-save steps are always separate: feedback.md records what happened, memory records the policy for the future.
 
 ## Pipeline sequence
 
 ### Step 0a: Memory bootstrap (always run first, before Step 0)
-1. Read `<memory_dir>\MEMORY.md`. If the file is missing or empty, skip — no prior memories.
-2. Load every memory file listed under `metadata.type: project` or `metadata.type: feedback`.
+1. Read `<memory_dir>/MEMORY.md`. If the file is missing or empty, skip — no prior memories.
+2. Load every memory file listed in it.
 3. Build a `pre_answered_clarifications` map: `{ clarification_topic → answer }` from any memory
    file that has a `clarification_topic:` key in its `metadata` block.
 4. Keep this map in working context — Gate 1 (step 4a) will use it to skip already-answered questions.
@@ -62,28 +82,30 @@ Store the printed path as `<memory_dir>` and use it for all memory reads/writes 
    - If `story_id` is already set, use it (resume mode).
    - If not set: scan `artifacts/` for existing `REQ-NNN/` folders; assign the next sequential ID (`REQ-001` if none exist, `REQ-002` if `REQ-001/` exists, etc.); write `"story_id": "<assigned_id>"` to `stlc-state.json` immediately.
 2. All subsequent phase agents read `story_id` from `stlc-state.json` and use `artifacts/<story_id>/` as the base for every artifact path. Pass `story_id` in the agent prompt when invoking sub-agents.
+3. **MCP validation report relocation** (run once, immediately after `story_id` is assigned for the first time — skip on resume):
+   - If `artifacts/mcp-validation.md` exists, move it to `artifacts/<story_id>/mcp-validation.md` via Bash:
+     ```bash
+     mv artifacts/mcp-validation.md artifacts/<story_id>/mcp-validation.md
+     ```
+   - If the file is already at `artifacts/<story_id>/mcp-validation.md` (hook ran after story ID was known), no action needed.
+   - If neither location has the file, skip silently — the pipeline is not blocked on this.
 
 ### Phase execution
 3. Invoke `repository-discovery-agent` → output: `artifacts/<story_id>/discovery/repository-discovery.md`.
 4. Invoke `requirement-analysis-agent` → output: `artifacts/<story_id>/requirements/requirement-analysis.md`.
-4a. **Gate**: After requirement analysis completes, read `artifacts/<story_id>/requirements/requirement-analysis.md` and locate the `Missing information requiring clarification` and `Ambiguities` sections.
+4a. **Gate 1 — Requirement clarification**: After requirement analysis completes, read `artifacts/<story_id>/requirements/requirement-analysis.md` and locate the `Missing information requiring clarification` and `Ambiguities` sections.
     - **Check memory first**: for each question item, derive its `clarification_topic` slug (e.g., `subtask_dedup_policy`). If the `pre_answered_clarifications` map (from Step 0a) contains an answer for that topic, inject it directly — log `Using remembered answer for [topic]` — and do not present it to the user.
     - For questions with no stored answer: **stop the pipeline** and present them as a numbered list under "Clarification needed before proceeding:".
     - If all questions are pre-answered by memory, skip the user gate entirely.
     - Wait for the user's answers for any remaining questions. Once answered, update the requirement artifact by appending an `## Clarification Responses` section with all Q&A pairs (memory-sourced and user-answered), then continue.
     - If both sections are empty or explicitly state "None", proceed without stopping.
-4b. **Memory candidate detection** (run immediately after Gate 1 resolves, only if the user answered at least one question):
-    - Review each Q&A pair the **user** just answered (skip memory-sourced ones).
-    - For each pair, evaluate: is this a **standing policy** (would apply to any future story in this project), or is it **story-specific** (data/context unique to this story)?
-    - If any standing-policy candidates exist, present them:
-      ```
-      These answers look like standing project policies — save any for future stories?
-      Reply with numbers (e.g. "1 3") or "none".
-
-      1. [topic]: [one-line answer summary]
-      2. [topic]: [one-line answer summary]
-      ```
-    - For each user-approved number, write a memory file at `<memory_dir>\project_<topic_slug>.md`:
+    - **Feedback capture:** If the user's response includes improvement suggestions beyond answering listed questions, apply the **Feedback log** protocol (gate_name: `requirement_analysis`, agent: `requirement-analysis-agent`).
+4b. **Memory auto-save** (run immediately after Gate 1 resolves, only if at least one question was answered):
+    - Review each Q&A pair that was answered (skip memory-sourced ones).
+    - For each pair, evaluate: is this a **standing policy** (a rule or standard that would apply to any future story in this project), or is it **story-specific** (a UI/layout/data decision unique to this story)?
+      - Standing policy examples: "always treat whitespace-only strings as empty", "pytest is the test framework", "text truncates at 100 chars"
+      - Story-specific examples: "Team Name row goes below the title", "no mobile handling needed for this card"
+    - For every standing-policy answer, automatically write a memory file at `<memory_dir>/project_<topic_slug>.md`:
       ```markdown
       ---
       name: project-<topic-slug>
@@ -98,19 +120,48 @@ Store the printed path as `<memory_dir>` and use it for all memory reads/writes 
       **Why:** Resolved during <story_id> clarification on <date>.
       **How to apply:** If this question arises in a future story, skip Gate 1 for this topic and use this answer directly.
       ```
-      Then append one line to `<memory_dir>\MEMORY.md`: `- [Title](project_<topic_slug>.md) — <one-line hook>`
-    - If the user replies "none", skip — no memories written.
+      Then append one line to `<memory_dir>/MEMORY.md`: `- [Title](project_<topic_slug>.md) — <one-line hook>`
+    - Log each saved memory: `[memory] Saved standing policy: <topic_slug>`
+    - Skip story-specific answers silently — do not save them.
     - Never block the pipeline on a memory write failure — log and continue.
 5. Invoke `impact-analysis-agent` → output: `artifacts/<story_id>/impact/impact-analysis.md`.
 6. Invoke `test-planning-agent` → output: `artifacts/<story_id>/test-plans/test-plan.md`.
-7. **Gate**: request user approval before generating tests if configured.
+7. **Gate 2 — Test plan approval**: Present the test plan to the user and request approval before generating tests.
+    - If response is a plain approval: proceed to step 8.
+    - If response contains feedback (e.g. "change the tags", "add more boundary cases", "regenerate failure tests"): apply the **Feedback log** protocol (gate_name: `test_planning`, agent: `test-planning-agent`), re-run scoped to the requested changes, then re-present for approval.
+7a. **Memory auto-save** (run immediately after Gate 2 resolves, only if feedback was given):
+    - Evaluate each feedback item: is it a **standing policy** (applies to any future story) or **story-specific**?
+      - Standing policy examples: "always use `@failure` instead of `@negative`", "always include boundary cases for empty inputs", "always add a `@critical` tag to login scenarios"
+      - Story-specific examples: "add a scenario for the checkout flow on this story", "remove TC-005 for this run"
+    - For every standing-policy item, write a memory file at `<memory_dir>/project_<topic_slug>.md` using the same format as step 4b, with `clarification_topic: <topic_slug>`.
+    - Append one line to `<memory_dir>/MEMORY.md`: `- [Title](project_<topic_slug>.md) — <one-line hook>`
+    - Log: `[memory] Saved standing policy: <topic_slug>`
+    - Skip story-specific items silently. Never block the pipeline on a memory write failure.
 8. Invoke `manual-test-generation-agent` → output: `artifacts/<story_id>/test-cases/test-case-inventory.md` + feature files in `<project_root>/manual/`.
 9. Invoke `test-review-agent` → output: `artifacts/<story_id>/test-cases/test-case-review.md`.
 10. Invoke `framework-selection-agent` → output: `artifacts/<story_id>/framework/framework-selection.md`.
-11. **Gate**: confirm framework with user when ambiguous.
+11. **Gate 3 — Framework confirmation**: Present framework selection to the user for confirmation.
+    - If response is a plain approval: proceed to step 12.
+    - If response contains feedback (e.g. "use pytest-bdd not plain pytest", "switch to Playwright"): apply the **Feedback log** protocol (gate_name: `framework_selection`, agent: `framework-selection-agent`), re-run scoped to the correction, then re-present for confirmation.
+11a. **Memory auto-save** (run immediately after Gate 3 resolves, only if feedback was given):
+    - Evaluate each feedback item: standing policy or story-specific?
+      - Standing policy examples: "always use pytest-bdd for BDD stories", "always use Playwright for UI tests in this project", "always use the `conftest.py` pattern for fixtures"
+      - Story-specific examples: "skip API tests for this story"
+    - For every standing-policy item, write a memory file and append to `<memory_dir>/MEMORY.md` using the same format as step 4b.
+    - Log: `[memory] Saved standing policy: <topic_slug>`
+    - Skip story-specific items silently. Never block the pipeline on a memory write failure.
 12. Invoke `automation-generation-agent` → output: automation files in `<project_root>/automation/` + `artifacts/<story_id>/traceability/traceability-matrix.md`.
 13. Invoke `automation-review-agent` → output: `artifacts/<story_id>/automation/automation-review.md`.
-14. **Gate**: confirm execution scope with user.
+14. **Gate 4 — Execution scope confirmation**: Present execution scope to the user for confirmation (which test suites/tags to run).
+    - If response is a plain approval: proceed to step 15.
+    - If response contains feedback (e.g. "skip smoke, run regression only", "exclude TC-005"): apply the **Feedback log** protocol (gate_name: `execution_scope`, agent: `execution-agent`), update scope accordingly — no agent re-run needed, just update the scope passed to step 15 and mark the feedback RESOLVED.
+14a. **Memory auto-save** (run immediately after Gate 4 resolves, only if feedback was given):
+    - Evaluate each feedback item: standing policy or story-specific?
+      - Standing policy examples: "always skip smoke suite on feature branches", "always run regression before raising a PR"
+      - Story-specific examples: "exclude TC-005 for this run", "skip login tests this time"
+    - For every standing-policy item, write a memory file and append to `<memory_dir>/MEMORY.md` using the same format as step 4b.
+    - Log: `[memory] Saved standing policy: <topic_slug>`
+    - Skip story-specific items silently. Never block the pipeline on a memory write failure.
 15. Invoke `execution-agent` → output: `artifacts/<story_id>/execution/execution-summary.md`.
 16. Invoke `failure-analysis-agent` → output: `artifacts/<story_id>/execution/failure-analysis.md`.
 17. If automation failures found: invoke `self-healing-agent` → output: `artifacts/<story_id>/self-healing/self-healing-report.md`.

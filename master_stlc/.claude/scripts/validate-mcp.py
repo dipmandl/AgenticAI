@@ -8,9 +8,11 @@ Usage:
     python .claude/scripts/validate-mcp.py
 """
 
+import argparse
 import json
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -97,9 +99,57 @@ def validate_github(env: dict) -> tuple[bool, str]:
         return False, str(exc)
 
 
+# ── Markdown report writer ─────────────────────────────────────────────────────
+
+def write_md_report(out_path: Path, results: dict, all_pass: bool) -> None:
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    overall = "PASS" if all_pass else "FAIL"
+    lines = [
+        "# MCP Connectivity Validation",
+        "",
+        f"**Result:** {overall}  ",
+        f"**Timestamp:** {ts}",
+        "",
+        "## Integration Results",
+        "",
+        "| Integration | Status | Required | Detail |",
+        "|---|---|---|---|",
+    ]
+    for name, (status, msg, required) in results.items():
+        req = "Yes" if required else "No"
+        lines.append(f"| {name} | {status} | {req} | {msg} |")
+
+    if not all_pass:
+        lines += [
+            "",
+            "## Failures",
+            "",
+        ]
+        for name, (status, msg, required) in results.items():
+            if status == "FAIL" and required:
+                lines.append(f"- **{name}**: {msg}")
+        lines += [
+            "",
+            "> Fix the failed integrations above and check `.env` for correct values.",
+        ]
+    else:
+        lines += [
+            "",
+            "> All required integrations validated. Pipeline may proceed.",
+        ]
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
+    parser = argparse.ArgumentParser(description="Validate MCP connectivity")
+    parser.add_argument("--output", type=Path, default=None,
+                        help="Write MD report to this path (optional)")
+    args = parser.parse_args()
+
     env = load_env(ROOT / ".env")
     config = load_stlc_config()
 
@@ -129,27 +179,31 @@ def main():
         note = msg if ok else f"Not required (create_pr=false); {msg}"
         results["GitHub"] = (status, note, False)
 
+    all_pass = not failed_required
+
     # ── Print report ──────────────────────────────────────────────────────────
     print("\n" + "=" * 56)
     print("       MCP CONNECTIVITY VALIDATION")
     print("=" * 56 + "\n")
 
-    all_pass = True
     for name, (status, msg, required) in results.items():
         icon = "[OK]  " if status == "PASS" else ("[SKIP]" if status == "SKIP" else "[FAIL]")
         req_label = "[required]" if required else "[optional]"
         print(f"  {icon}  {name:<22} {req_label}  {msg}")
-        if status == "FAIL" and required:
-            all_pass = False
 
     print()
     if all_pass:
         print("  PASS  All required integrations validated. Pipeline may proceed.\n")
-        sys.exit(0)
     else:
         print("  BLOCKED  Fix the failed integrations above before retrying.")
         print("           Check .env for correct values and ensure .mcp.json exists.\n")
-        sys.exit(1)
+
+    # ── Write MD report if requested ──────────────────────────────────────────
+    if args.output:
+        write_md_report(args.output, results, all_pass)
+        print(f"  Report written to: {args.output}\n")
+
+    sys.exit(0 if all_pass else 1)
 
 
 if __name__ == "__main__":

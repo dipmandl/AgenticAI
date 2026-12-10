@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .phase { fill: #dbeafe; stroke: #2563eb; stroke-width: 2; }
+      .gate  { fill: #fef3c7; stroke: #d97706; stroke-width: 3; stroke-dasharray: 8 4; }
+      .term  { fill: #dcfce7; stroke: #16a34a; stroke-width: 2; }
+      .cond  { fill: #ede9fe; stroke: #7c3aed; stroke-width: 2; }
+      .lbl   { font-size: 14px; fill: #475569; text-anchor: middle; }
+      .ttl   { font-size: 19px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .sub   { font-size: 14px; fill: #334155; text-anchor: middle; }
+      .arr   { stroke: #475569; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#ffffff"/>
+  <text x="800" y="60" font-size="34" font-weight="700" fill="#0f172a" text-anchor="middle">STLC Pipeline Flow</text>
+  <text x="800" y="95" font-size="17" fill="#475569" text-anchor="middle">Follow the arrows: left to right, down, right to left, down, left to right, down, right to left</text>
+
+  <!-- Row 1 (left to right) -->
+  <rect class="term" x="80" y="130" width="240" height="90" rx="12"/>
+  <text class="lbl" x="200" y="156">START</text>
+  <text class="ttl" x="200" y="181">/1-stlc JIRA-KEY</text>
+  <text class="sub" x="200" y="203">Memory, Jira pickup, story ID</text>
+
+  <rect class="phase" x="380" y="130" width="240" height="90" rx="12"/>
+  <text class="lbl" x="500" y="156">Phase 1</text>
+  <text class="ttl" x="500" y="181">Repository discovery</text>
+
+  <rect class="phase" x="680" y="130" width="240" height="90" rx="12"/>
+  <text class="lbl" x="800" y="156">Phase 2</text>
+  <text class="ttl" x="800" y="181">Requirement analysis</text>
+
+  <rect class="gate" x="980" y="130" width="240" height="90" rx="12"/>
+  <text class="lbl" x="1100" y="156">GATE 1</text>
+  <text class="ttl" x="1100" y="181">Clarification</text>
+  <text class="sub" x="1100" y="203">Answer open questions</text>
+
+  <rect class="phase" x="1280" y="130" width="240" height="90" rx="12"/>
+  <text class="lbl" x="1400" y="156">Phase 3</text>
+  <text class="ttl" x="1400" y="181">Impact analysis</text>
+
+  <path class="arr" d="M320,175 L378,175"/>
+  <path class="arr" d="M620,175 L678,175"/>
+  <path class="arr" d="M920,175 L978,175"/>
+  <path class="arr" d="M1220,175 L1278,175"/>
+  <path class="arr" d="M1400,220 L1400,308"/>
+
+  <!-- Row 2 (right to left) -->
+  <rect class="phase" x="1280" y="310" width="240" height="90" rx="12"/>
+  <text class="lbl" x="1400" y="336">Phase 4</text>
+  <text class="ttl" x="1400" y="361">Test planning</text>
+
+  <rect class="gate" x="980" y="310" width="240" height="90" rx="12"/>
+  <text class="lbl" x="1100" y="336">GATE 2</text>
+  <text class="ttl" x="1100" y="361">Test plan approval</text>
+
+  <rect class="phase" x="680" y="310" width="240" height="90" rx="12"/>
+  <text class="lbl" x="800" y="336">Phase 5</text>
+  <text class="ttl" x="800" y="361">Manual test generation</text>
+
+  <rect class="phase" x="380" y="310" width="240" height="90" rx="12"/>
+  <text class="lbl" x="500" y="336">Phase 6</text>
+  <text class="ttl" x="500" y="361">Test review</text>
+
+  <rect class="phase" x="80" y="310" width="240" height="90" rx="12"/>
+  <text class="lbl" x="200" y="336">Phase 7</text>
+  <text class="ttl" x="200" y="361">Framework selection</text>
+
+  <path class="arr" d="M1280,355 L1222,355"/>
+  <path class="arr" d="M980,355 L922,355"/>
+  <path class="arr" d="M680,355 L622,355"/>
+  <path class="arr" d="M380,355 L322,355"/>
+  <path class="arr" d="M200,400 L200,488"/>
+
+  <!-- Row 3 (left to right) -->
+  <rect class="gate" x="80" y="490" width="240" height="90" rx="12"/>
+  <text class="lbl" x="200" y="516">GATE 3</text>
+  <text class="ttl" x="200" y="541">Framework confirmation</text>
+
+  <rect class="phase" x="380" y="490" width="240" height="90" rx="12"/>
+  <text class="lbl" x="500" y="516">Phase 8</text>
+  <text class="ttl" x="500" y="541">Automation generation</text>
+
+  <rect class="phase" x="680" y="490" width="240" height="90" rx="12"/>
+  <text class="lbl" x="800" y="516">Phase 9</text>
+  <text class="ttl" x="800" y="541">Automation review</text>
+
+  <rect class="gate" x="980" y="490" width="240" height="90" rx="12"/>
+  <text class="lbl" x="1100" y="516">GATE 4</text>
+  <text class="ttl" x="1100" y="541">Execution scope</text>
+  <text class="sub" x="1100" y="563">Which suites or tags to run</text>
+
+  <rect class="phase" x="1280" y="490" width="240" height="90" rx="12"/>
+  <text class="lbl" x="1400" y="516">Phase 10</text>
+  <text class="ttl" x="1400" y="541">Execution</text>
+
+  <path class="arr" d="M320,535 L378,535"/>
+  <path class="arr" d="M620,535 L678,535"/>
+  <path class="arr" d="M920,535 L978,535"/>
+  <path class="arr" d="M1220,535 L1278,535"/>
+  <path class="arr" d="M1400,580 L1400,668"/>
+
+  <!-- Row 4 (right to left) -->
+  <rect class="phase" x="1280" y="670" width="240" height="90" rx="12"/>
+  <text class="lbl" x="1400" y="696">Phase 11</text>
+  <text class="ttl" x="1400" y="721">Failure analysis</text>
+
+  <rect class="cond" x="980" y="670" width="240" height="90" rx="12"/>
+  <text class="lbl" x="1100" y="696">Phase 12 / 13 (if failures)</text>
+  <text class="ttl" x="1100" y="721">Self-heal / Defects</text>
+  <text class="sub" x="1100" y="743">Skipped when no failures</text>
+
+  <rect class="phase" x="680" y="670" width="240" height="90" rx="12"/>
+  <text class="lbl" x="800" y="696">Phase 14</text>
+  <text class="ttl" x="800" y="721">Reporting</text>
+
+  <rect class="phase" x="380" y="670" width="240" height="90" rx="12"/>
+  <text class="lbl" x="500" y="696">Phase 15 (if create_pr)</text>
+  <text class="ttl" x="500" y="721">PR generation</text>
+
+  <rect class="term" x="80" y="670" width="240" height="90" rx="12"/>
+  <text class="lbl" x="200" y="696">END</text>
+  <text class="ttl" x="200" y="721">Final state saved</text>
+  <text class="sub" x="200" y="743">artifacts/state/stlc-state.json</text>
+
+  <path class="arr" d="M1280,715 L1222,715"/>
+  <path class="arr" d="M980,715 L922,715"/>
+  <path class="arr" d="M680,715 L622,715"/>
+  <path class="arr" d="M380,715 L322,715"/>
+
+  <!-- Legend -->
+  <rect class="term"  x="380"  y="820" width="40" height="24" rx="5"/>
+  <text x="430" y="838" font-size="15" fill="#334155">Start / End</text>
+  <rect class="phase" x="560"  y="820" width="40" height="24" rx="5"/>
+  <text x="610" y="838" font-size="15" fill="#334155">Phase run by a sub-agent</text>
+  <rect class="gate"  x="830"  y="820" width="40" height="24" rx="5"/>
+  <text x="880" y="838" font-size="15" fill="#334155">Human approval gate</text>
+  <rect class="cond"  x="1090" y="820" width="40" height="24" rx="5"/>
+  <text x="1140" y="838" font-size="15" fill="#334155">Conditional phase</text>
+</svg>

@@ -101,12 +101,13 @@ def load_json(path: Path) -> dict:
         return {}
 
 
-def resolve_story_id() -> str:
+def resolve_story_id() -> str | None:
     state = load_json(find_state_json())
     if state.get("story_id"):
         return str(state["story_id"])
     report = load_json(DEFAULT_REPORT_JSON)
-    return str(report.get("story_id") or "general")
+    sid = report.get("story_id")
+    return str(sid) if sid else None
 
 
 def sum_usage(jsonl_path: Path) -> dict:
@@ -251,6 +252,9 @@ def main():
 
     if not args.no_write:
         story_id = resolve_story_id()
+        if not story_id:
+            print("[SKIP] No story_id found in state — skipping metrics write.")
+            return
         metrics_dir = ROOT / "artifacts" / story_id / "metrics"
         metrics_dir.mkdir(parents=True, exist_ok=True)
         (metrics_dir / "agent-metrics.md").write_text(report, encoding="utf-8")

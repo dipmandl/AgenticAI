@@ -42,9 +42,9 @@ PHASE_MAP = {
     "reports":      ("final-stlc-report.md",      "[REPORT]"),
 }
 
-# Matches: ...artifacts/COD-9/requirements/requirement-analysis.md
+# Matches: ...artifacts/<PROJECT-KEY>-<number>/phase/file.md
 ARTIFACT_RE = re.compile(
-    r"artifacts[/\\](COD-\d+)[/\\]([^/\\]+)[/\\]([^/\\]+)$",
+    r"artifacts[/\\]([A-Z]+-\d+)[/\\]([^/\\]+)[/\\]([^/\\]+)$",
     re.IGNORECASE,
 )
 
@@ -56,7 +56,7 @@ def load_env():
                 line = line.strip()
                 if line and not line.startswith("#") and "=" in line:
                     k, _, v = line.partition("=")
-                    os.environ.setdefault(k.strip(), v.strip())
+                    os.environ[k.strip()] = v.strip()
 
 
 def extract_title(content, fallback):
@@ -73,21 +73,34 @@ def get_account_id(base, auth):
     return r.json()["accountId"]
 
 
-def create_subtask(base, auth, parent_key, summary, description, account_id):
+def build_adf(metadata: str, artifact_content: str) -> dict:
+    """Build Atlassian Document Format body with metadata + full artifact content."""
+    nodes = [
+        {
+            "type": "paragraph",
+            "content": [{"type": "text", "text": metadata}],
+        },
+        {
+            "type": "rule",
+        },
+        {
+            "type": "codeBlock",
+            "attrs": {"language": "markdown"},
+            "content": [{"type": "text", "text": artifact_content[:30000]}],
+        },
+    ]
+    return {"type": "doc", "version": 1, "content": nodes}
+
+
+def create_subtask(base, auth, parent_key, summary, metadata, artifact_content, account_id):
     project_key = parent_key.split("-")[0]
     payload = {
         "fields": {
             "project":     {"key": project_key},
             "parent":      {"key": parent_key},
-            "issuetype":   {"name": "Subtask"},
+            "issuetype":   {"name": "Sub-task"},
             "summary":     summary[:255],
-            "description": {
-                "type": "doc", "version": 1,
-                "content": [{
-                    "type": "paragraph",
-                    "content": [{"type": "text", "text": description}]
-                }],
-            },
+            "description": build_adf(metadata, artifact_content),
             "assignee":    {"accountId": account_id},
             "labels":      ["stlc-generated"],
         }
@@ -101,6 +114,28 @@ def create_subtask(base, auth, parent_key, summary, description, account_id):
     r.raise_for_status()
     data = r.json()
     return data["key"], f"{base}/browse/{data['key']}"
+
+
+def transition_to_done(base, auth, issue_key):
+    """Transition a subtask to Done state."""
+    r = requests.get(f"{base}/rest/api/3/issue/{issue_key}/transitions", auth=auth, timeout=10)
+    r.raise_for_status()
+    transitions = r.json().get("transitions", [])
+    done_id = next(
+        (t["id"] for t in transitions if t["name"].lower() in ("done", "closed", "complete", "completed")),
+        None,
+    )
+    if not done_id:
+        print(f"[jira-phase-sync] No 'Done' transition found for {issue_key} — available: {[t['name'] for t in transitions]}", file=sys.stderr)
+        return
+    r = requests.post(
+        f"{base}/rest/api/3/issue/{issue_key}/transitions",
+        json={"transition": {"id": done_id}},
+        auth=auth,
+        headers={"Content-Type": "application/json"},
+        timeout=10,
+    )
+    r.raise_for_status()
 
 
 def update_registry(story_id, phase_folder, file_name, subtask_key, subtask_url):
@@ -171,9 +206,19 @@ def main():
         print(f"[jira-phase-sync] account ID lookup failed: {e}", file=sys.stderr)
         sys.exit(0)
 
-    artifact_title = extract_title(content, f"{phase_folder} artifact")
+    # Read artifact content from disk (hook content may be empty for Edit-based writes)
+    artifact_path = Path(MASTER_STLC_DIR / file_path.replace("\\", "/").lstrip("/"))
+    if artifact_path.exists():
+        try:
+            artifact_content = artifact_path.read_text(encoding="utf-8")
+        except Exception:
+            artifact_content = content  # fall back to hook-provided content
+    else:
+        artifact_content = content
+
+    artifact_title = extract_title(artifact_content, f"{phase_folder} artifact")
     summary        = f"{prefix} {story_id} — {artifact_title}"
-    description    = (
+    metadata       = (
         f"STLC pipeline artifact\n"
         f"Story:     {story_id}\n"
         f"Phase:     {phase_folder}\n"
@@ -182,11 +227,17 @@ def main():
     )
 
     try:
-        key, url = create_subtask(jira_url, auth, story_id, summary, description, account_id)
+        key, url = create_subtask(jira_url, auth, story_id, summary, metadata, artifact_content, account_id)
         print(f"[jira-phase-sync] Created {key}: {summary}")
     except Exception as e:
         print(f"[jira-phase-sync] subtask creation failed: {e}", file=sys.stderr)
         sys.exit(0)
+
+    try:
+        transition_to_done(jira_url, auth, key)
+        print(f"[jira-phase-sync] Transitioned {key} to Done")
+    except Exception as e:
+        print(f"[jira-phase-sync] transition to Done failed: {e}", file=sys.stderr)
 
     try:
         update_registry(story_id, phase_folder, file_name, key, url)

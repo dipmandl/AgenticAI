@@ -55,11 +55,17 @@ def jira_post(base, auth, path, payload):
     r = requests.post(f"{base}/rest/api/3/{path}", json=payload, auth=auth,
                       headers={"Content-Type": "application/json"}, timeout=10)
     r.raise_for_status()
-    return r.json()
+    return r.json() if r.content else {}
 
 
 def find_in_progress_transition(transitions):
     keywords = ["in progress", "in-progress", "inprogress", "start", "begin"]
+    for t in transitions:
+        # Prefer matching the destination status name — works regardless of button label
+        to_name = t.get("to", {}).get("name", "").lower()
+        if "in progress" in to_name or "in-progress" in to_name or "inprogress" in to_name:
+            return t["id"]
+    # Fallback: match on transition button label
     for t in transitions:
         if any(kw in t.get("name", "").lower() for kw in keywords):
             return t["id"]
@@ -143,13 +149,14 @@ def main():
     try:
         data        = jira_get(jira_url, auth, f"issue/{story_id}/transitions")
         transitions = data.get("transitions", [])
+        available   = [f"{t['name']} -> {t.get('to', {}).get('name', '?')}" for t in transitions]
+        print(f"[jira-story-pickup] Available transitions: {available}")
         tid         = find_in_progress_transition(transitions)
         if tid:
             jira_post(jira_url, auth, f"issue/{story_id}/transitions",
                       {"transition": {"id": tid}})
             print(f"[jira-story-pickup] Transitioned {story_id} to In Progress")
         else:
-            available = [t["name"] for t in transitions]
             print(f"[jira-story-pickup] No 'In Progress' transition found. Available: {available}",
                   file=sys.stderr)
     except Exception as e:
