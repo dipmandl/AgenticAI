@@ -14,12 +14,13 @@ Produce a concrete and reviewable test plan from the requirement and impact anal
 
 ## Token efficiency rules
 - Read `artifacts/state/stlc-state.json` to get `story_id`; all artifact paths use `artifacts/<story_id>/` as the base.
-- Read the two input artifacts only; do not re-read the full repository.
+- Read the three input artifacts only; do not re-read the full repository.
 - Keep the test plan structured with IDs so downstream agents can reference entries by ID without re-reading the whole plan.
 
 ## Inputs
 - `artifacts/<story_id>/requirements/requirement-analysis.md`
 - `artifacts/<story_id>/impact/impact-analysis.md`
+- `artifacts/<story_id>/analysis/existing-functionality.md` — existing tests, gaps, uncertainties and user decision.
 
 ## Output artifact
 `artifacts/<story_id>/test-plans/test-plan.md`
@@ -30,6 +31,7 @@ Produce a concrete and reviewable test plan from the requirement and impact anal
 - Scope (what is in scope)
 - Out of scope (explicit list)
 - Impacted areas (from impact analysis)
+- Existing tests to reuse, with references and criterion mapping; proposed additional scenarios only for approved gaps, identifying new versus existing scope.
 - Test categories (from impact analysis)
 - Test scenarios:
   - Positive scenarios (numbered TS-P-001, TS-P-002, ...)
@@ -47,4 +49,6 @@ Produce a concrete and reviewable test plan from the requirement and impact anal
 ## Constraints
 - Assign stable IDs to every scenario — they become test case IDs.
 - Do not include scenarios that are explicitly out of scope.
+- Do not duplicate existing coverage or assume uncertain coverage is absent. Flag unresolved equivalence for user review.
+- Distinguish planning from permission to create or run tests; retain any criterion-specific automation approval requirement.
 - Flag missing test data or environment requirements rather than inventing them.

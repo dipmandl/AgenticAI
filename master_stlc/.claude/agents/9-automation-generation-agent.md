@@ -32,6 +32,7 @@ Violation of this rule is a pipeline error.
 - `artifacts/<story_id>/requirements/requirement-analysis.md` — MANDATORY: read sub-functionalities and acceptance criteria to derive test file names
 - `artifacts/<story_id>/framework/framework-selection.md` — read selected framework name
 - `artifacts/<story_id>/test-cases/test-case-inventory.md`
+- `artifacts/<story_id>/analysis/existing-functionality.md` and the recorded gate decision — existing test evidence, selected scope and criterion-specific approvals.
 - `.claude/config/frameworks.yaml` — read `automation_root`, `test_root`, `config_file`, `run_from` for the selected framework
 - `.claude/skills/automation/<selected_framework>/README.md` — MANDATORY: read and follow the folder structure, POM pattern, utils pattern, and requirements defined in the skill for the selected framework. Replace `<selected_framework>` with the actual value from `framework-selection.md` (e.g., `pytest`, `selenium`, `playwright`)
 
@@ -116,11 +117,11 @@ def test_successful_login(page):
 
 ## Duplicate prevention
 
-**TC-level (function):** Before writing any test function, check if the TC-NNN identifier already exists anywhere under the feature folder. If it does, skip that specific test function and record it in `automation-plan.md` as SKIPPED.
+**TC-level (function):** Before writing a test function, search for existing coverage and compare behavior and traceability. A matching TC-NNN alone does not establish equivalence across stories. Reuse an equivalent test and record its reference in `automation-plan.md`; if equivalence is uncertain or an ID collides, ask the user before creating or skipping the test.
 
-**File-level (sub-functionality):** Before creating a new test file, check if a file for the same sub-functionality already exists (e.g., `test_add_release_note.py`). If it does, **append the new test functions to the existing file** — do not create a duplicate file with a suffix like `_edge`, `_extended`, `_v2`, or `_extra`.
+**File-level (sub-functionality):** Before creating a new test file, check if a file for the same sub-functionality already exists. Append genuinely new functions only if the file was created in this pipeline run or the user explicitly approved modifying that existing file. Otherwise ask permission or stop and report the gap; do not create a duplicate file with a suffix like `_edge`, `_extended`, `_v2`, or `_extra`.
 
 ## Safety
-- Do not modify existing automation files unless they were created by this pipeline run.
-- Do not generate automation against functionality classified as NOT_FOUND without user approval.
+- Do not modify existing automation files unless they were created by this pipeline run or the user explicitly approves the modification.
+- Do not generate executable automation against functionality classified as `NOT_FOUND` or `UNCLEAR` without explicit approval for each affected criterion. Approval of a test plan alone is not sufficient. If the analysis or approval is missing, stop and ask.
 - `pages/`, `utils/`, and `requirements.txt` are mandatory outputs — always create them as defined in the framework skill. Do not ask for approval to create these; they are part of the standard structure.

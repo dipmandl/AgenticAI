@@ -124,7 +124,14 @@ Use `<memory_dir>` to refer to this path throughout the pipeline.
     - Log each saved memory: `[memory] Saved standing policy: <topic_slug>`
     - Skip story-specific answers silently — do not save them.
     - Never block the pipeline on a memory write failure — log and continue.
-5. Invoke `impact-analysis-agent` → output: `artifacts/<story_id>/impact/impact-analysis.md`.
+4c. Invoke `existing-functionality-agent` with the clarified requirements and discovery artifact → output: `artifacts/<story_id>/analysis/existing-functionality.md`. Validate that every acceptance criterion has an implementation status, evidence or search limitations, test coverage status, gaps and a recommended action. If missing, incomplete, or the agent fails, mark the phase blocked and request correction; do not proceed as if analysis succeeded. Persist `existing_functionality` in state after validation.
+4d. **Existing functionality decision gate**: Present the criterion-level comparison, existing tests, new or missing scope, evidence and uncertainties to the user before impact analysis or test planning. Record the chosen action and any criterion-specific approvals in state and the analysis artifact. This gate is story-specific; never auto-approve it from memory.
+  - If all criteria are implemented and covered, ask whether to **run the identified existing tests** or **stop**. Do not generate duplicate tests. The user may instead explicitly request a plan for additional, non-duplicate coverage.
+  - If criteria are partially implemented or tests are missing, offer to plan the identified gaps; retain existing tests for reuse. Do not assume missing behavior is implemented.
+  - If implementation or test equivalence is `NOT_FOUND` or `UNCLEAR`, present the evidence and ask for direction. Planning can proceed only within the user's selected scope. Explicit approval identifying the affected criteria is required before executable automation against any `NOT_FOUND` or `UNCLEAR` functionality; approval to plan alone is not that approval. Resolve uncertain test equivalence before creating a potentially duplicate test.
+  - For **stop**, persist the decision and a stopped status, and end without generating or executing tests or creating a PR; do not mark the full pipeline complete.
+  - For **run existing tests**, record `execution_mode: existing_tests_only` in state. Invoke `framework-selection-agent` in existing-tests-only mode with the analysis and identified tests; confirm the detected framework with the user. Present exact existing test paths or selectors, environment and command for explicit scope confirmation, then invoke `execution-agent` with that confirmation and proceed to applicable failure analysis and reporting. Record `impact_analysis`, `test_planning`, `manual_test_generation`, `test_review`, `automation_generation`, and `automation_review` under `phases` with `status: not_applicable` and the reason; never add them to `completed_phases`. Do not create a PR unless separately approved. If framework, selectors, environment or test identity is uncertain, ask before executing. Report missing phase artifacts as not applicable, not zero or success. In the planning-only command, record the decision and stop instead of executing.
+5. Invoke `impact-analysis-agent` → output: `artifacts/<story_id>/impact/impact-analysis.md`. Pass the analysis artifact and the user's decision.
 6. Invoke `test-planning-agent` → output: `artifacts/<story_id>/test-plans/test-plan.md`.
 7. **Gate 2 — Test plan approval**: Present the test plan to the user and request approval before generating tests.
     - If response is a plain approval: proceed to step 8.
@@ -204,6 +211,8 @@ will silently no-op if the path does not match a recognized phase folder.
 - State file: `artifacts/state/stlc-state.json`.
 - Track: `completed_phases`, `current_phase`, `failed_phases`, `artifacts`, `pipeline_id`.
 - On resume: read state, skip completed phases, continue from the next pending phase.
+- If `execution_mode` is `existing_tests_only`, resume that limited route, preserving its recorded `not_applicable` phase statuses and decisions; do not generate or review new tests unless the user chooses a different route and approves the resulting scope.
+- For an older or incomplete run with no validated `existing_functionality` phase, run this phase and its decision gate before any remaining impact, planning, generation or execution work. If downstream phases already completed, flag their results as predating the analysis and ask whether to re-plan; do not silently reuse or regenerate them. Never treat a missing phase as approved.
 
 ### Model tracking — REQUIRED
 Each agent declares its model in its own frontmatter (`model:` field at the top of the agent file).
@@ -215,6 +224,7 @@ Phase key → agent file mapping:
 |--------------------------|---------------------------------------------------|
 | `repository_discovery`   | `.claude/agents/2-repository-discovery-agent.md`  |
 | `requirement_analysis`   | `.claude/agents/3-requirement-analysis-agent.md`  |
+| `existing_functionality` | `.claude/agents/3a-existing-functionality-agent.md` |
 | `impact_analysis`        | `.claude/agents/4-impact-analysis-agent.md`       |
 | `test_planning`          | `.claude/agents/5-test-planning-agent.md`         |
 | `manual_test_generation` | `.claude/agents/6-manual-test-generation-agent.md`|

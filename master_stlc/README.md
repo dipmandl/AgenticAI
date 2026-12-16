@@ -28,7 +28,8 @@ The design follows the master plan in [stlcplan.md](stlcplan.md). It does not ha
 
 - **Orchestrated multi-agent pipeline**: one orchestrator delegates every phase to a dedicated sub-agent.
 - **Resumable**: state is saved after every phase, and completed phases are skipped on resume.
-- **Human-in-the-loop**: four approval gates (clarification, test plan, framework, execution scope).
+- **Human-in-the-loop**: clarification, existing-functionality decision, test plan, framework and execution-scope gates.
+- **Existing functionality analysis**: compare each acceptance criterion against implementation and test evidence before planning; show existing scope, gaps and uncertainty for a user decision.
 - **Framework-agnostic automation**: pytest, behave, Playwright, Selenium, Cypress and API skills.
 - **End-to-end traceability**: `REQ-NNN` to `TC-NNN` to automation to execution to defect.
 - **Jira integration**: story pickup (assign and move to In Progress), per-phase subtasks, defect tickets.
@@ -83,6 +84,12 @@ The design follows the master plan in [stlcplan.md](stlcplan.md). It does not ha
    |
    v
  << GATE 1: Requirement clarification >>
+   |
+   v
+ [ 2a] Existing functionality and test coverage
+   |
+   v
+ << Existing functionality decision: reuse, plan gaps, or stop >>
    |
    v
  [ 3] Impact analysis
@@ -143,6 +150,7 @@ Legend: `[ n ]` is a phase run by a sub-agent. `<< >>` is a human approval gate 
 |---|---|---|---|
 | 1 | Repository discovery | `2-repository-discovery-agent` | `discovery/repository-discovery.md` |
 | 2 | Requirement analysis | `3-requirement-analysis-agent` | `requirements/requirement-analysis.md` |
+| 2a | Existing functionality and test coverage | `3a-existing-functionality-agent` | `analysis/existing-functionality.md` |
 | 3 | Impact analysis | `4-impact-analysis-agent` | `impact/impact-analysis.md` |
 | 4 | Test planning | `5-test-planning-agent` | `test-plans/test-plan.md` |
 | 5 | Manual test generation | `6-manual-test-generation-agent` | `test-cases/test-case-inventory.md` + feature files |
@@ -185,7 +193,7 @@ Commands run only when you type them explicitly. Pasting a user story into the c
 
 ## Agents
 
-Defined in `.claude/agents/`, numbered in pipeline order. `1-stlc-orchestrator.md` is the coordinator. Agents `2` through `16` each own one STLC responsibility. Agents pass artifact **paths**, not content, to keep context small. Each agent declares its own `model:` in its frontmatter. The resolved model ID is recorded per phase in the state file.
+Defined in `.claude/agents/`, numbered in pipeline order. `1-stlc-orchestrator.md` is the coordinator; `3a` handles existing functionality and test coverage. Agents pass artifact **paths**, not content, to keep context small. Each agent declares its own `model:` in its frontmatter. The resolved model ID is recorded per phase in the state file.
 
 Domain knowledge lives in `.claude/skills/` and is loaded on demand: `repository-analysis`, `requirements-analysis`, `impact-analysis`, `test-planning`, `gherkin`, `test-review`, `automation`, `execution`, `failure-analysis`, `self-healing`, `defect-management` and `reporting`. Framework-specific rules sit under `skills/automation/<framework>/`.
 
@@ -194,6 +202,7 @@ Domain knowledge lives in `.claude/skills/` and is loaded on demand: `repository
 | Gate | After | You confirm |
 |---|---|---|
 | 1 | Requirement analysis | Answers to open questions and ambiguities |
+| Functionality decision | Existing-functionality analysis | Review evidence; choose existing tests, planning for gaps, or stop |
 | 2 | Test planning | The test plan |
 | 3 | Framework selection | The automation framework |
 | 4 | Automation review | Which suites or tags to run |

@@ -26,6 +26,7 @@ Execute approved automation with the confirmed scope and record timestamped exec
 - `artifacts/<story_id>/framework/framework-selection.md` (execution command)
 - `.claude/config/stlc-config.yaml` (scope, headless, retry settings, integration flags)
 - User-confirmed execution scope
+- For the existing-tests-only path, `artifacts/<story_id>/analysis/existing-functionality.md` and the recorded user decision, including identified test paths or selectors.
 
 ## Supported execution scopes
 - `impacted-tests`: run tests tagged with the current story's TC identifiers
@@ -37,7 +38,9 @@ Execute approved automation with the confirmed scope and record timestamped exec
 ## Execution process
 1. Validate environment: required services, config, and test data are present.
 2. Confirm scope with user if `require_user_scope: true`.
+  For existing-tests-only, confirm the actual existing test paths or selectors, framework, environment and command even if a prior planning decision exists; stop if any is uncertain.
 3. Build the execution command from framework config.
+  For existing-tests-only, use the confirmed existing framework and exact verified paths or selectors; do not require new automation or infer selectors from story-specific tags. If they cannot be established, stop and ask.
 4. Run the command using Bash; capture exit code and output.
 5. Write raw output to `artifacts/execution/raw-results/`.
 6. Parse and summarize results.

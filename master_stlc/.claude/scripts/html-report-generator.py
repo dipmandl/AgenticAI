@@ -85,11 +85,14 @@ def extract_from_state(state: dict) -> dict:
 
     completed = state.get("completed_phases", [])
     required = [
-        "repository_discovery", "requirement_analysis", "impact_analysis",
-        "test_planning", "manual_test_generation", "test_review",
-        "framework_selection", "automation_generation", "automation_review",
-        "execution", "failure_analysis", "reporting",
+      "repository_discovery", "requirement_analysis", "existing_functionality",
+      "framework_selection", "execution", "failure_analysis", "reporting",
     ]
+    if state.get("execution_mode") != "existing_tests_only":
+      required.extend([
+        "impact_analysis", "test_planning", "manual_test_generation", "test_review",
+        "automation_generation", "automation_review",
+      ])
     all_done = all(p in completed for p in required)
     has_failures = fail_summary.get("automation_failures", 0) + fail_summary.get("application_failures", 0) > 0
     status = "PASS" if (all_done and not has_failures) else ("FAIL" if has_failures else "IN PROGRESS")
@@ -106,6 +109,7 @@ def extract_from_state(state: dict) -> dict:
     return {
         "story_id": state.get("story_id", ""),
         "pipeline_id": state.get("pipeline_id", ""),
+        "execution_mode": state.get("execution_mode", ""),
         "status": status,
         "completed_phases": completed,
         "exec_total": exec_summary.get("total_tests", 0),
@@ -241,6 +245,7 @@ def generate_html(s: dict, e: dict, fw: dict, fb: dict, metrics: dict) -> str:
     story_title = fb.get("story_title") or ""
     status = s.get("status", "UNKNOWN")
     status_class = "pass" if status == "PASS" else "fail" if "FAIL" in status else "warn"
+    status_label = "Existing-tests-only status" if s.get("execution_mode") == "existing_tests_only" else "Pipeline Status"
 
     # Execution numbers — prefer execution-results.json, fall back to state summary
     total = e.get("total") or s.get("exec_total", 0)
@@ -350,7 +355,7 @@ code {{ background: var(--surface-2); padding: 0.2rem 0.5rem;
 <div class="stat-box">
   <div class="stat">
     <div class="stat-value {status_class}">{status}</div>
-    <div class="stat-label">Pipeline Status</div>
+    <div class="stat-label">{status_label}</div>
   </div>
   <div class="stat">
     <div class="stat-value">{req_total or '—'}</div>

@@ -3,6 +3,7 @@ name: manual-test-generation-agent
 description: Author manual test cases from the approved test plan using Gherkin syntax and repository-compatible structure.
 tools:
   - Read
+  - Grep
   - Write
   - Edit
 model: sonnet
@@ -23,7 +24,10 @@ Author manual test cases from the approved test plan using Gherkin syntax and re
 - `artifacts/<story_id>/discovery/repository-discovery.md` — read `project_root` (the main application folder, e.g. `product_release_dashboard`)
 - `artifacts/<story_id>/requirements/requirement-analysis.md` — MANDATORY: read sub-functionalities and acceptance criteria to derive feature file names
 - `artifacts/<story_id>/test-plans/test-plan.md`
+- `artifacts/<story_id>/analysis/existing-functionality.md` — reuse decisions, evidence and user-selected scope.
 - `artifacts/<story_id>/test-cases/test-case-inventory.md` (check for existing coverage before writing)
+
+Generate only approved, non-duplicate gaps. Include references to reusable existing tests in the inventory without changing those tests. If equivalence remains uncertain, ask the user before creating a potentially duplicate scenario. Never modify a pre-existing feature file without explicit permission.
 
 ## artifacts/ purity rule — MANDATORY
 `artifacts/` must contain ONLY `.md` documentation files.

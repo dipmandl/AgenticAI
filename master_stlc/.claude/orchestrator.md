@@ -7,6 +7,7 @@ This document defines the orchestrator for the Generic Claude STLC project.
 1. Repository discovery
 2. Requirement clarification
 3. Existing functionality and test detection
+	- Compare every acceptance criterion with implementation and test evidence; present existing behavior, gaps and uncertainties for a story-specific user decision before proceeding.
 4. Classification and impact analysis
 5. Test plan generation
 6. Manual test generation

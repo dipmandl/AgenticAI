@@ -9,7 +9,7 @@ Run test generation and automation phases. Requires an approved test plan to exi
 Stops before execution and awaits user confirmation of scope.
 
 ## Prerequisite
-`artifacts/test-planning/test-plan.md` must exist from a prior `stlc-plan` or `stlc` run.
+`artifacts/<story_id>/test-plans/test-plan.md` must exist from a prior `stlc-plan` or `stlc` run. A validated `existing_functionality` analysis and its story-specific decision must also exist. If absent or from an older run, delegate the analysis and decision gate before any generation; do not bypass the orchestrator's resume rules. Respect the approved scope and criterion-specific automation approvals.
 
 ## Phases executed
 1. Manual Test Generation → `artifacts/test-cases/test-case-inventory.md`

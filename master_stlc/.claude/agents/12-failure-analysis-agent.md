@@ -26,6 +26,8 @@ Classify failures from the last execution run by root cause category using avail
 - `artifacts/<story_id>/test-cases/test-case-inventory.md` (for scenario context)
 - `artifacts/<story_id>/automation/automation-plan.md` (for recent changes context)
 
+For an existing-tests-only run, the inventory and automation plan may not exist. Use the functionality analysis, selected test paths, execution results, and available test evidence instead; mark absent context unavailable. Do not modify pre-existing tests without explicit permission.
+
 ## Failure classification
 Each failure must be classified as exactly one of:
 - `AUTOMATION_FAILURE` — broken locator, timing issue, test setup error, assertion mismatch not related to functionality

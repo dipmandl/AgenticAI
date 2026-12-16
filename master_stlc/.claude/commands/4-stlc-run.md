@@ -8,7 +8,7 @@ description: Step 4 (slice): execution, failure analysis, self-healing, defect a
 Execute approved automation and capture results. Requires automation to exist from a prior run.
 
 ## Prerequisite
-`artifacts/automation/framework-selection.md` and automation files must exist.
+The recorded story-specific functionality analysis and decision must exist. If absent, run the orchestrator's analysis and decision gate before execution. For an existing-tests-only decision, confirm the existing framework and exact test paths or selectors and use them without requiring newly generated automation. Otherwise the confirmed framework selection and approved automation must exist. Always confirm execution scope.
 
 ## Phases executed
 1. Execution → `artifacts/execution/execution-summary.md` + `execution-metadata.json`

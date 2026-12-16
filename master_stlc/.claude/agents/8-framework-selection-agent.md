@@ -24,6 +24,8 @@ Detect whether automation already exists in the repository. Present findings to 
 - `artifacts/<story_id>/test-plans/test-plan.md`
 - `.claude/config/frameworks.yaml`
 
+For `execution_mode: existing_tests_only`, the test plan may be absent. Read the functionality analysis and its identified test paths instead, identify the framework and actual working directory used by those existing tests, and ask for confirmation. Do not propose or create a new framework structure or assume configured output paths describe the existing tests. If the framework or command cannot be established, stop and ask.
+
 ## Step 1 — Detect existing automation
 
 Scan for these signals (in order):

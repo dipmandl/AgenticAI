@@ -63,5 +63,6 @@ After applying fixes, trigger a rerun of only the healed tests:
 
 ## Safety
 - Record every change before applying it.
+- Obtain explicit permission before modifying any test, automation, configuration or dependency that existed before this pipeline run; otherwise report the proposed repair and stop for that item. Existing-tests-only execution does not authorize modifications.
 - Never make a failing test pass by removing the check that caught the failure.
 - If the fix would change business behavior, stop and ask the user before proceeding.

@@ -20,6 +20,7 @@ from pathlib import Path
 AGENT_TO_PHASE = {
     "repository-discovery-agent": "repository-discovery",
     "requirement-analysis-agent": "requirement-analysis",
+    "existing-functionality-agent": "existing-functionality",
     "impact-analysis-agent": "impact-analysis",
     "test-planning-agent": "test-plan",
     "manual-test-generation-agent": "manual-test-generation",

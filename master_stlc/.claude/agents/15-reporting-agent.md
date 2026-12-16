@@ -22,10 +22,12 @@ Assemble the final STLC report and metrics by reading completed phase artifacts.
 - Produce reports in one pass; do not iterate.
 
 ## Inputs (read in this order for efficiency)
+Check whether each artifact exists before reading it; missing artifacts from a limited or interrupted run must be recorded as not applicable or unavailable, not treated as an error or fabricated.
 1. `artifacts/state/stlc-state.json`  ← global state file (no story_id prefix)
 2. `artifacts/<story_id>/requirements/requirement-analysis.md`
 3. `artifacts/<story_id>/discovery/repository-discovery.md`
 4. `artifacts/<story_id>/test-plans/test-plan.md`
+  - Also read `artifacts/<story_id>/analysis/existing-functionality.md` and the recorded decision.
 5. `artifacts/<story_id>/test-cases/test-case-inventory.md`
 6. `artifacts/<story_id>/test-cases/test-case-review.md`
 7. `artifacts/<story_id>/automation/automation-plan.md`
@@ -43,6 +45,7 @@ Assemble the final STLC report and metrics by reading completed phase artifacts.
 Sections:
 - Requirement summary (story, REQ count, AC count)
 - Repository analysis summary
+- Existing functionality and test coverage by acceptance criterion: statuses, evidence, existing versus new or unconfirmed scope, gaps, selected decision and unresolved questions.
 - Test planning (plan ID, category counts, scenario counts)
 - Manual testing (existing + new + total)
 - Automation (existing + new + total automated)
@@ -83,6 +86,8 @@ Interactive HTML report combining:
 Per-phase and per-agent record: input/output tokens, cache metrics, message counts, invocation counts.
 
 ## Process
+
+For an existing-tests-only run, planning and generation artifacts may be absent by design. Mark skipped phases and unavailable counts as not applicable or unknown; never report them as completed or infer zero. Use the existing tests and execution evidence for traceability. If the functionality analysis is missing in an older report-only run, explicitly report it as unavailable; do not invent it.
 
 1. Read and aggregate all required input artifacts into `artifacts/<story_id>/reports/final-stlc-report.md` and `final-stlc-report.json`.
 2. Generate agent metrics by reading token usage from transcripts or availability metrics into `artifacts/<story_id>/metrics/agent-metrics.md` and `agent-metrics.json`.

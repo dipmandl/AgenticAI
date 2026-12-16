@@ -9,10 +9,13 @@ Run only the planning phases of the STLC pipeline and stop before test generatio
 Use this to review and approve the test plan before committing to test and automation creation.
 
 ## Phases executed
-1. Repository Discovery → `artifacts/repository/repository-discovery.md`
-2. Requirement Analysis → `artifacts/requirements/requirement-analysis.md`
-3. Impact Analysis → `artifacts/test-planning/impact-analysis.md`
-4. Test Plan → `artifacts/test-planning/test-plan.md`
+1. Repository Discovery → `artifacts/<story_id>/discovery/repository-discovery.md`
+2. Requirement Analysis and clarification → `artifacts/<story_id>/requirements/requirement-analysis.md`
+3. Existing functionality and test coverage → `artifacts/<story_id>/analysis/existing-functionality.md`; present the evidence and ask for the story-specific decision as defined by the orchestrator.
+4. Impact Analysis → `artifacts/<story_id>/impact/impact-analysis.md`
+5. Test Plan → `artifacts/<story_id>/test-plans/test-plan.md`
+
+If the user chooses stop, end without planning. If they choose to run existing tests, record the choice and stop this planning-only command; execution requires a separate explicit execution command and scope confirmation. Plan only the user-selected gaps. Never treat approval to plan as approval to generate automation for unconfirmed functionality.
 
 ## Stops after
 Test plan generation. Awaits user approval before proceeding.

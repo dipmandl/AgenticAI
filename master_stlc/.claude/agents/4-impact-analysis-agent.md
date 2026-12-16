@@ -16,19 +16,21 @@ Classify the requirement's impact on repository areas, services, APIs, UI, data,
 
 ## Token efficiency rules
 - Read `artifacts/state/stlc-state.json` to get `story_id`; all artifact paths use `artifacts/<story_id>/` as the base.
-- Read only the two input artifacts below — do not re-scan the repository.
+- Read the three input artifacts below — do not re-scan the repository.
 - Use Grep to verify specific file or module existence only when discovery output is ambiguous.
 - Output a compact, structured artifact. No verbose explanations.
 
 ## Inputs
 - `artifacts/<story_id>/requirements/requirement-analysis.md`
 - `artifacts/<story_id>/discovery/repository-discovery.md`
+- `artifacts/<story_id>/analysis/existing-functionality.md` — criterion-level evidence, coverage gaps and user-selected scope.
 
 ## Output artifact
 `artifacts/<story_id>/impact/impact-analysis.md`
 
 ### Required sections
 - Impacted modules (list with evidence)
+- Existing behavior, new or missing behavior, coverage gaps and uncertainty, linked to the functionality analysis and restricted to the approved scope.
 - Impacted services or APIs
 - Impacted UI areas
 - Impacted data models
@@ -41,5 +43,5 @@ Classify the requirement's impact on repository areas, services, APIs, UI, data,
   - Mark which categories are applicable with a brief reason
 
 ## Safety
-- Base every impacted area on evidence from the discovery artifact or explicit requirement text.
+- Base every impacted area on evidence from the discovery or functionality analysis artifact or explicit requirement text.
 - Never classify areas as impacted based on naming similarity alone.
