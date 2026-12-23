@@ -1,0 +1,15 @@
+{
+  "name": "product-release-dashboard-automation",
+  "version": "1.0.0",
+  "description": "Playwright E2E automation for Product Release Dashboard",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep \"TC-001|TC-002|TC-007|TC-015|TC-017\"",
+    "test:cod8": "playwright test tests/delete_release_note/cod8.spec.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.0.0"
+  }
+}
